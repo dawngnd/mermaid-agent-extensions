@@ -9,6 +9,7 @@ This workflow orchestrates the creation of an Activity Diagram using Mermaid.js 
 
 **Methodology:**
 Strictly adheres to the MEXT Micro-Loop defined in `PROJECT_RULES.md`.
+After every Implement step, write the full Mermaid code to `.mext/preview.md` for live visual preview.
 </objective>
 
 <process>
@@ -41,7 +42,9 @@ When the user invokes `/activity-diagram`:
 Once Phase 0 is complete:
 
 1.  **Clarify:** "I'll start by defining the entry point and the very first activity in the process. Here's what I plan: [describe]. Does this match?"
-2.  **Implement:** Generate the initial `stateDiagram-v2` block.
+2.  **Implement:**
+    - Generate the initial `stateDiagram-v2` block.
+    - **MUST:** Write the code to `.mext/preview.md` so the user can preview visually in their IDE.
     ```mermaid
     stateDiagram-v2
         [*] --> OrderReceived: Customer places order
@@ -52,7 +55,7 @@ Once Phase 0 is complete:
             CheckInventory --> CheckPayment
         }
     ```
-3.  **Review:** "Here is the starting point of the activity flow. Is the entry event and first activity correct?"
+3.  **Review:** "Preview đã được cập nhật tại `.mext/preview.md`. Is the entry event and first activity correct?"
 4.  **Iterate:** Wait for feedback.
 
 ---
@@ -68,7 +71,9 @@ Once the starting activity is approved:
     
     Is this logic correct?"
 
-2.  **Implement:** Output the FULL cumulative diagram (Phase 1 + new decision nodes). Use `state <<choice>>` for decision nodes.
+2.  **Implement:**
+    - Output the FULL cumulative diagram (Phase 1 + new decision nodes). Use `state <<choice>>` for decision nodes.
+    - **MUST:** Overwrite `.mext/preview.md` with the full cumulative code.
     ```mermaid
     stateDiagram-v2
         [*] --> OrderReceived: Customer places order
@@ -99,7 +104,9 @@ If the process has simultaneous activities:
 1.  **Clarify:** "Are there activities that happen in parallel? For example:
     -   While the warehouse prepares the package, the system sends a confirmation email.
     -   Both must complete before shipping can begin."
-2.  **Implement:** Use fork/join to model concurrency.
+2.  **Implement:**
+    - Output the FULL cumulative diagram with fork/join to model concurrency.
+    - **MUST:** Overwrite `.mext/preview.md` with the full cumulative code.
     ```mermaid
     stateDiagram-v2
         Processing --> PrepareParallel
@@ -129,7 +136,9 @@ Once the main flow and branches are approved:
 1.  **Clarify:** "Let's define the end states and handle edge cases:
     -   What are all possible terminal states? (e.g., Delivered, Cancelled, Refunded)
     -   Are there any timeout or retry loops?"
-2.  **Implement:** Output the FULL cumulative diagram (all previous phases + terminal states and edge cases).
+2.  **Implement:**
+    - Output the FULL cumulative diagram (all previous phases + terminal states and edge cases).
+    - **MUST:** Overwrite `.mext/preview.md` with the full cumulative code.
 3.  **Review:** "Here are the end states and edge cases. Does this cover all the terminal conditions?"
 4.  **Iterate:** Wait for final approval.
 
@@ -144,13 +153,14 @@ Once the user approves the complete activity diagram:
     -   All `state` blocks and nested states are properly closed.
     -   `<<choice>>`, `<<fork>>`, and `<<join>>` stereotypes are correctly applied.
     -   Node labels with special characters are properly quoted.
-2.  **Present Final Diagram:** Show the FULL, COMPLETE, unified `stateDiagram-v2` code block.
+2.  **Present Final Diagram:** Update `.mext/preview.md` with the validated code. Show the FULL, COMPLETE, unified `stateDiagram-v2` code block.
 3.  **Offer to Save:**
     ```text
     The /activity-diagram is complete.
-    Would you like me to save this to `.mext/diagrams/`?
-    Suggested filename: activity-diagram_{short-description}.mmd
+    The final preview is at `.mext/preview.md`.
+    Would you like me to save a permanent copy to `.mext/diagrams/`?
+    Suggested filename: activity-diagram_{short-description}.md
     ```
-4.  **If saving:** Create `.mext/diagrams/` directory if it doesn't exist, then write the `.mmd` file.
+4.  **If saving:** Create `.mext/diagrams/` directory if it doesn't exist, then copy the content to the final `.md` file.
 
 </process>

@@ -9,6 +9,7 @@ This workflow orchestrates the creation of a Sequence Diagram using Mermaid.js (
 
 **Methodology:**
 Strictly adheres to the MEXT Micro-Loop defined in `PROJECT_RULES.md`.
+After every Implement step, write the full Mermaid code to `.mext/preview.md` for live visual preview.
 </objective>
 
 <process>
@@ -40,7 +41,9 @@ When the user invokes `/sequence-diagram`:
 Once Phase 0 is complete:
 
 1.  **Clarify:** "I'll start by defining the participants (actors/systems) and the very first message that triggers the flow. Here's my plan: [list participants]. Is this correct?"
-2.  **Implement:** Generate the initial `sequenceDiagram` block.
+2.  **Implement:**
+    - Generate the initial `sequenceDiagram` block.
+    - **MUST:** Write the code to `.mext/preview.md` so the user can preview visually in their IDE.
     ```mermaid
     sequenceDiagram
         autonumber
@@ -52,7 +55,7 @@ Once Phase 0 is complete:
 
         User->>Browser: Clicks "Login"
     ```
-3.  **Review:** "Here are the participants and the trigger event. Are the names and roles accurate?"
+3.  **Review:** "Preview đã được cập nhật tại `.mext/preview.md`. Are the participant names and roles accurate?"
 4.  **Iterate:** Wait for feedback.
 
 ---
@@ -62,7 +65,9 @@ Once Phase 0 is complete:
 Once participants are approved:
 
 1.  **Clarify:** "Now I'll map the main success path, message by message. Here's the next set of interactions I plan to draw: [describe 3-5 messages]. Does this match your expected flow?"
-2.  **Implement:** Add messages sequentially. Use activation bars (`+`/`-`) to show processing time.
+2.  **Implement:**
+    - Add messages sequentially. Use activation bars (`+`/`-`) to show processing time.
+    - **MUST:** Overwrite `.mext/preview.md` with the full cumulative code.
     ```mermaid
     sequenceDiagram
         autonumber
@@ -89,7 +94,9 @@ Once the happy path is approved:
     -   What happens if credentials are invalid?
     -   What happens if the user is locked out?
     -   Are there any timeout scenarios?"
-2.  **Implement:** Output the FULL cumulative diagram (Phase 1 + Phase 2 + new conditional blocks). Use `alt`/`else`, `opt`, or `break` blocks.
+2.  **Implement:**
+    - Output the FULL cumulative diagram (Phase 1 + Phase 2 + new conditional blocks). Use `alt`/`else`, `opt`, or `break` blocks.
+    - **MUST:** Overwrite `.mext/preview.md` with the full cumulative code.
     ```mermaid
     sequenceDiagram
         autonumber
@@ -125,7 +132,9 @@ Once the happy path is approved:
 If applicable:
 
 1.  **Clarify:** "Are there any repeating actions (loops), parallel processes, or important notes we should add?"
-2.  **Implement:** Output the FULL cumulative diagram with added `loop`, `par`, or `Note` blocks as needed.
+2.  **Implement:**
+    - Output the FULL cumulative diagram with added `loop`, `par`, or `Note` blocks as needed.
+    - **MUST:** Overwrite `.mext/preview.md` with the full cumulative code.
 3.  **Review & Iterate.**
 
 ---
@@ -139,13 +148,14 @@ Once the user approves the complete sequence:
     -   Activation bars (`+`/`-`) are properly paired.
     -   All `alt`/`loop`/`par` blocks are properly closed with `end`.
     -   Arrow types are consistent (`->>` for sync, `-->>` for responses).
-2.  **Present Final Diagram:** Show the FULL, COMPLETE, unified `sequenceDiagram` code block.
+2.  **Present Final Diagram:** Update `.mext/preview.md` with the validated code. Show the FULL, COMPLETE, unified `sequenceDiagram` code block.
 3.  **Offer to Save:**
     ```text
     The /sequence-diagram is complete.
-    Would you like me to save this to `.mext/diagrams/`?
-    Suggested filename: sequence-diagram_{short-description}.mmd
+    The final preview is at `.mext/preview.md`.
+    Would you like me to save a permanent copy to `.mext/diagrams/`?
+    Suggested filename: sequence-diagram_{short-description}.md
     ```
-4.  **If saving:** Create `.mext/diagrams/` directory if it doesn't exist, then write the `.mmd` file.
+4.  **If saving:** Create `.mext/diagrams/` directory if it doesn't exist, then copy the content to the final `.md` file.
 
 </process>

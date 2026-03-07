@@ -11,6 +11,7 @@ This workflow orchestrates the creation of a high-level System Architecture diag
 This workflow strictly adheres to the MEXT Methodology defined in `PROJECT_RULES.md`. Specifically:
 1. No code is written before the user's implicit approval (Phase 0).
 2. The diagram is built in micro-loops (Clarify -> Implement -> Review -> Iterate).
+3. After every Implement step, write the full Mermaid code to `.mext/preview.md` for live visual preview.
 </objective>
 
 <process>
@@ -41,12 +42,14 @@ When the user invokes `/system-architecture`:
 Once Phase 0 is complete and context is gathered:
 
 1.  **Clarify:** Tell the user you will start by defining the primary Actors (Users) and the Entry points (e.g., Web App, Load Balancer).
-2.  **Implement:** Generate the FIRST block of Mermaid code (`flowchart TD`). Do not draw the whole system.
+2.  **Implement:**
+    - Generate the FIRST block of Mermaid code (`flowchart TD`). Do not draw the whole system.
+    - **MUST:** Write the code to `.mext/preview.md` so the user can preview visually in their IDE.
     ```mermaid
     flowchart TD
         User["End User"] --> WebApp["Frontend React App"]
     ```
-3.  **Review & Iterate:** Ask the user: "Does this accurately represent the entry point of your system? Shall we move on to the backend/API layer?"
+3.  **Review & Iterate:** Ask the user: "Bạn có thể mở file `.mext/preview.md` để xem preview. Does this accurately represent the entry point? Shall we move on to the backend/API layer?"
 4.  **Wait for User Approval ("DONE" or similar).**
 
 ---
@@ -56,7 +59,9 @@ Once Phase 0 is complete and context is gathered:
 Once the entry point is approved:
 
 1.  **Clarify:** Propose the next layer (e.g., an API Gateway routing to specific microservices or a monolithic backend).
-2.  **Implement:** Output the FULL cumulative Mermaid code (including Phase 1). Use Subgraphs to group related services if appropriate.
+2.  **Implement:**
+    - Output the FULL cumulative Mermaid code (including Phase 1). Use Subgraphs to group related services if appropriate.
+    - **MUST:** Overwrite `.mext/preview.md` with the full cumulative code.
     ```mermaid
     flowchart TD
         User["End User"] --> WebApp["Frontend React App"]
@@ -67,7 +72,7 @@ Once the entry point is approved:
             APIGateway --> CoreSvc["Core Business Service"]
         end
     ```
-3.  **Review & Iterate:** "I've added the backend services. Do the connections and groupings look correct? Shall we add the data storage layer next?"
+3.  **Review & Iterate:** "Preview đã được cập nhật tại `.mext/preview.md`. Do the connections and groupings look correct? Shall we add the data storage layer next?"
 4.  **Wait for User Approval.**
 
 ---
@@ -77,7 +82,9 @@ Once the entry point is approved:
 Once the core processing is approved:
 
 1.  **Clarify:** Propose adding databases, caches, message queues, and external APIs (e.g., Payment Gateway).
-2.  **Implement:** Output the FULL cumulative diagram (including Phase 1 + Phase 2) with new additions.
+2.  **Implement:**
+    - Output the FULL cumulative diagram (including Phase 1 + Phase 2) with new additions.
+    - **MUST:** Overwrite `.mext/preview.md` with the full cumulative code.
     ```mermaid
     flowchart TD
         User["End User"] --> WebApp["Frontend React App"]
@@ -93,7 +100,7 @@ Once the core processing is approved:
         CoreSvc --> RedisCache[("Redis Cache")]
         CoreSvc --> ExtPayment["External Payment API (Stripe)"]
     ```
-3.  **Review & Iterate:** "Here is the data and external integration layer. Does this cover the entire macroscopic architecture?"
+3.  **Review & Iterate:** "Preview đã được cập nhật tại `.mext/preview.md`. Does this cover the entire macroscopic architecture?"
 4.  **Wait for User Approval.**
 
 ---
@@ -102,14 +109,15 @@ Once the core processing is approved:
 
 Once the user approves the entire structure:
 
-1.  **Syntax Validation:** Run through the Common Pitfalls Checklist in `.agent/skills/mermaid-diagramming/SKILL.md` (Section 3). Fix any issues before presenting.
-2.  **Present Final Diagram:** Show the final, unified, COMPLETE Mermaid code block.
+1.  **Syntax Validation:** Run through the Common Pitfalls Checklist in `.agent/skills/mermaid-diagramming/SKILL.md` (Section 3). Fix any issues and update `.mext/preview.md`.
+2.  **Present Final Diagram:** Show the final, unified, COMPLETE Mermaid code block. Remind user the preview is at `.mext/preview.md`.
 3.  **Offer to Save:**
     ```text
     The /system-architecture diagram is complete.
-    Would you like me to save this to `.mext/diagrams/`?
-    Suggested filename: system-architecture_{short-description}.mmd
+    The final preview is at `.mext/preview.md`.
+    Would you like me to save a permanent copy to `.mext/diagrams/`?
+    Suggested filename: system-architecture_{short-description}.md
     ```
-4.  **If saving:** Create `.mext/diagrams/` directory if it doesn't exist, then write the `.mmd` file.
+4.  **If saving:** Create `.mext/diagrams/` directory if it doesn't exist, then copy the content to the final `.md` file.
 
 </process>

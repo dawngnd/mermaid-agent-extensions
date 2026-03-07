@@ -9,6 +9,7 @@ This workflow orchestrates the creation of an Entity-Relationship (ER) diagram u
 
 **Methodology:**
 Strictly adheres to the MEXT Micro-Loop defined in `PROJECT_RULES.md`.
+After every Implement step, write the full Mermaid code to `.mext/preview.md` for live visual preview.
 </objective>
 
 <process>
@@ -39,7 +40,9 @@ When the user invokes `/er-diagram`:
 Once Phase 0 is complete:
 
 1.  **Clarify:** "I'll start by defining the core entities with their primary attributes. Here's what I plan to draw first: [list entities]. Does this look correct?"
-2.  **Implement:** Generate the initial `erDiagram` block with entities and their key attributes.
+2.  **Implement:**
+    - Generate the initial `erDiagram` block with entities and their key attributes.
+    - **MUST:** Write the code to `.mext/preview.md` so the user can preview visually in their IDE.
     ```mermaid
     erDiagram
         USER {
@@ -54,7 +57,7 @@ Once Phase 0 is complete:
             decimal price
         }
     ```
-3.  **Review:** "Here are the core entities. Are the attribute names and types accurate? Should I add or remove any?"
+3.  **Review:** "Preview đã được cập nhật tại `.mext/preview.md`. Are the attribute names and types accurate? Should I add or remove any?"
 4.  **Iterate:** Wait for feedback. Loop back to Step 2 if changes needed.
 
 ---
@@ -69,7 +72,9 @@ Once entities are approved:
     
     Does this match your business rules?"
 
-2.  **Implement:** Output the FULL cumulative diagram (entities from Phase 1 + new relationships).
+2.  **Implement:**
+    - Output the FULL cumulative diagram (entities from Phase 1 + new relationships).
+    - **MUST:** Overwrite `.mext/preview.md` with the full cumulative code.
     ```mermaid
     erDiagram
         USER ||--o{ ORDER : "places"
@@ -120,8 +125,10 @@ Once core relationships are approved:
     -   Lookup/reference tables (e.g., CATEGORY, STATUS)
     -   Audit/log tables (e.g., AUDIT_LOG)
     -   Junction tables for many-to-many relationships"
-2.  **Implement:** Add remaining entities and their relationships.
-3.  **Review & Iterate:** Continue until user says "DONE."
+2.  **Implement:**
+    - Add remaining entities and their relationships to the FULL cumulative diagram.
+    - **MUST:** Overwrite `.mext/preview.md` with the full cumulative code.
+3.  **Review & Iterate:** "Preview đã cập nhật tại `.mext/preview.md`." Continue until user says "DONE."
 
 ---
 
@@ -133,13 +140,14 @@ Once the user approves the complete ER diagram:
     -   Entity names are UPPERCASE.
     -   Attributes include PK/FK markers where applicable.
     -   Relationship labels are quoted if they contain special characters.
-2.  **Present Final Diagram:** Show the FULL, COMPLETE, unified `erDiagram` code block.
+2.  **Present Final Diagram:** Update `.mext/preview.md` with the validated code. Show the FULL, COMPLETE, unified `erDiagram` code block.
 3.  **Offer to Save:**
     ```text
     The /er-diagram is complete.
-    Would you like me to save this to `.mext/diagrams/`?
-    Suggested filename: er-diagram_{short-description}.mmd
+    The final preview is at `.mext/preview.md`.
+    Would you like me to save a permanent copy to `.mext/diagrams/`?
+    Suggested filename: er-diagram_{short-description}.md
     ```
-4.  **If saving:** Create `.mext/diagrams/` directory if it doesn't exist, then write the `.mmd` file.
+4.  **If saving:** Create `.mext/diagrams/` directory if it doesn't exist, then copy the content to the final `.md` file.
 
 </process>
