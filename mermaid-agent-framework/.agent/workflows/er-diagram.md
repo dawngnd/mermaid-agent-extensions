@@ -9,8 +9,29 @@ This workflow orchestrates the creation of an Entity-Relationship (ER) diagram u
 
 **Methodology:**
 Strictly adheres to the MEXT Micro-Loop defined in `PROJECT_RULES.md`.
-After every Implement step, write the full Mermaid code to `.mext/preview.md` for live visual preview.
+After every Implement step, write the full Mermaid code to `.mext/er-diagram/preview.md` for live visual preview.
+After each completed phase, save a snapshot to `.mext/er-diagram/phases/phase_{N}/` (SPEC.md + preview.md).
+**Supports `--scan` mode:** See Section 3 of `PROJECT_RULES.md` for full details.
 </objective>
+
+<scan_mode>
+
+## Scan & Rebuild Mode (`/er-diagram --scan`)
+
+When the user invokes `/er-diagram --scan`:
+
+1.  **Scan:** Read `.mext/er-diagram/phases/` directory. List all `phase_N` folders sorted by number.
+2.  **Validate:** Ensure each phase folder contains a `SPEC.md`. Report any issues.
+3.  **Report & Confirm:** Show the user a summary of discovered phases and wait for confirmation to proceed.
+4.  **Rebuild Phase by Phase:**
+    - **Phase 0:** Load requirements from `phase_0/SPEC.md`. Absorb data domain context.
+    - **Phase 1 (Core Entities):** Load `phase_1/SPEC.md` → Generate `erDiagram` with entity definitions and attributes → Write to `.mext/er-diagram/preview.md` and `phase_1/preview.md`.
+    - **Phase 2 (Relationships):** Load `phase_2/SPEC.md` → Add relationships and cardinality cumulatively → Update preview files.
+    - **Phase 3 (Secondary Entities):** Load `phase_3/SPEC.md` → Add secondary entities and edge cases → Update preview files.
+    - Continue for any additional phases found.
+5.  **Final Review:** Present the complete diagram. Ask if adjustments are needed. If yes, continue in normal interactive mode.
+
+</scan_mode>
 
 <process>
 
@@ -33,7 +54,8 @@ When the user invokes `/er-diagram`:
 
 3.  **Wait for User Response.** Only proceed when the user confirms sufficient context has been provided.
 
----
+4.  **Save Phase 0 Snapshot:** Create `.mext/er-diagram/phases/phase_0/SPEC.md` with gathered requirements (business domain, entities, detail level). No `preview.md` for Phase 0.
+
 
 ## Phase 1: Core Entities (Define the Nouns)
 
@@ -42,7 +64,7 @@ Once Phase 0 is complete:
 1.  **Clarify:** "I'll start by defining the core entities with their primary attributes. Here's what I plan to draw first: [list entities]. Does this look correct?"
 2.  **Implement:**
     - Generate the initial `erDiagram` block with entities and their key attributes.
-    - **MUST:** Write the code to `.mext/preview.md` so the user can preview visually in their IDE.
+    - **MUST:** Write the code to `.mext/er-diagram/preview.md` so the user can preview visually in their IDE.
     ```mermaid
     erDiagram
         USER {
@@ -57,8 +79,9 @@ Once Phase 0 is complete:
             decimal price
         }
     ```
-3.  **Review:** "Preview đã được cập nhật tại `.mext/preview.md`. Are the attribute names and types accurate? Should I add or remove any?"
+3.  **Review:** "Preview đã được cập nhật tại `.mext/er-diagram/preview.md`. Are the attribute names and types accurate? Should I add or remove any?"
 4.  **Iterate:** Wait for feedback. Loop back to Step 2 if changes needed.
+5.  **Save Phase 1 Snapshot:** Create `.mext/er-diagram/phases/phase_1/SPEC.md` and `.mext/er-diagram/phases/phase_1/preview.md`.
 
 ---
 
@@ -74,7 +97,7 @@ Once entities are approved:
 
 2.  **Implement:**
     - Output the FULL cumulative diagram (entities from Phase 1 + new relationships).
-    - **MUST:** Overwrite `.mext/preview.md` with the full cumulative code.
+    - **MUST:** Overwrite `.mext/er-diagram/preview.md` with the full cumulative code.
     ```mermaid
     erDiagram
         USER ||--o{ ORDER : "places"
@@ -114,6 +137,7 @@ Once entities are approved:
 
 3.  **Review:** "Here are the relationships. Do the cardinalities accurately reflect your business rules?"
 4.  **Iterate:** Wait for approval or corrections.
+5.  **Save Phase 2 Snapshot:** Create `.mext/er-diagram/phases/phase_2/SPEC.md` and `.mext/er-diagram/phases/phase_2/preview.md`.
 
 ---
 
@@ -127,8 +151,9 @@ Once core relationships are approved:
     -   Junction tables for many-to-many relationships"
 2.  **Implement:**
     - Add remaining entities and their relationships to the FULL cumulative diagram.
-    - **MUST:** Overwrite `.mext/preview.md` with the full cumulative code.
-3.  **Review & Iterate:** "Preview đã cập nhật tại `.mext/preview.md`." Continue until user says "DONE."
+    - **MUST:** Overwrite `.mext/er-diagram/preview.md` with the full cumulative code.
+3.  **Review & Iterate:** "Preview đã cập nhật tại `.mext/er-diagram/preview.md`." Continue until user says "DONE."
+4.  **Save Phase 3 Snapshot:** Create `.mext/er-diagram/phases/phase_3/SPEC.md` and `.mext/er-diagram/phases/phase_3/preview.md`.
 
 ---
 
@@ -140,11 +165,11 @@ Once the user approves the complete ER diagram:
     -   Entity names are UPPERCASE.
     -   Attributes include PK/FK markers where applicable.
     -   Relationship labels are quoted if they contain special characters.
-2.  **Present Final Diagram:** Update `.mext/preview.md` with the validated code. Show the FULL, COMPLETE, unified `erDiagram` code block.
+2.  **Present Final Diagram:** Update `.mext/er-diagram/preview.md` with the validated code. Show the FULL, COMPLETE, unified `erDiagram` code block.
 3.  **Offer to Save:**
     ```text
     The /er-diagram is complete.
-    The final preview is at `.mext/preview.md`.
+    The final preview is at `.mext/er-diagram/preview.md`.
     Would you like me to save a permanent copy to `.mext/diagrams/`?
     Suggested filename: er-diagram_{short-description}.md
     ```

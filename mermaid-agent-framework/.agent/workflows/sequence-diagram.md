@@ -9,8 +9,30 @@ This workflow orchestrates the creation of a Sequence Diagram using Mermaid.js (
 
 **Methodology:**
 Strictly adheres to the MEXT Micro-Loop defined in `PROJECT_RULES.md`.
-After every Implement step, write the full Mermaid code to `.mext/preview.md` for live visual preview.
+After every Implement step, write the full Mermaid code to `.mext/sequence-diagram/preview.md` for live visual preview.
+After each completed phase, save a snapshot to `.mext/sequence-diagram/phases/phase_{N}/` (SPEC.md + preview.md).
+**Supports `--scan` mode:** See Section 3 of `PROJECT_RULES.md` for full details.
 </objective>
+
+<scan_mode>
+
+## Scan & Rebuild Mode (`/sequence-diagram --scan`)
+
+When the user invokes `/sequence-diagram --scan`:
+
+1.  **Scan:** Read `.mext/sequence-diagram/phases/` directory. List all `phase_N` folders sorted by number.
+2.  **Validate:** Ensure each phase folder contains a `SPEC.md`. Report any issues.
+3.  **Report & Confirm:** Show the user a summary of discovered phases and wait for confirmation to proceed.
+4.  **Rebuild Phase by Phase:**
+    - **Phase 0:** Load requirements from `phase_0/SPEC.md`. Absorb scenario context.
+    - **Phase 1 (Participants):** Load `phase_1/SPEC.md` → Generate `sequenceDiagram` with participants and trigger → Write to `.mext/sequence-diagram/preview.md` and `phase_1/preview.md`.
+    - **Phase 2 (Happy Path):** Load `phase_2/SPEC.md` → Add main message flow cumulatively → Update preview files.
+    - **Phase 3 (Error Handling):** Load `phase_3/SPEC.md` → Add conditional branches (`alt`/`else`) → Update preview files.
+    - **Phase 4 (Loops/Parallel):** Load `phase_4/SPEC.md` → Add `loop`/`par`/`Note` blocks → Update preview files.
+    - Continue for any additional phases found.
+5.  **Final Review:** Present the complete diagram. Ask if adjustments are needed. If yes, continue in normal interactive mode.
+
+</scan_mode>
 
 <process>
 
@@ -34,7 +56,8 @@ When the user invokes `/sequence-diagram`:
 
 3.  **Wait for User Response.** Only move to Phase 1 when sufficient context is gathered.
 
----
+4.  **Save Phase 0 Snapshot:** Create `.mext/sequence-diagram/phases/phase_0/SPEC.md` with gathered requirements (use case, participants, trigger, branches, end state). No `preview.md` for Phase 0.
+
 
 ## Phase 1: Define Participants & Opening Message
 
@@ -43,7 +66,7 @@ Once Phase 0 is complete:
 1.  **Clarify:** "I'll start by defining the participants (actors/systems) and the very first message that triggers the flow. Here's my plan: [list participants]. Is this correct?"
 2.  **Implement:**
     - Generate the initial `sequenceDiagram` block.
-    - **MUST:** Write the code to `.mext/preview.md` so the user can preview visually in their IDE.
+    - **MUST:** Write the code to `.mext/sequence-diagram/preview.md` so the user can preview visually in their IDE.
     ```mermaid
     sequenceDiagram
         autonumber
@@ -55,8 +78,9 @@ Once Phase 0 is complete:
 
         User->>Browser: Clicks "Login"
     ```
-3.  **Review:** "Preview đã được cập nhật tại `.mext/preview.md`. Are the participant names and roles accurate?"
+3.  **Review:** "Preview đã được cập nhật tại `.mext/sequence-diagram/preview.md`. Are the participant names and roles accurate?"
 4.  **Iterate:** Wait for feedback.
+5.  **Save Phase 1 Snapshot:** Create `.mext/sequence-diagram/phases/phase_1/SPEC.md` and `.mext/sequence-diagram/phases/phase_1/preview.md`.
 
 ---
 
@@ -67,7 +91,7 @@ Once participants are approved:
 1.  **Clarify:** "Now I'll map the main success path, message by message. Here's the next set of interactions I plan to draw: [describe 3-5 messages]. Does this match your expected flow?"
 2.  **Implement:**
     - Add messages sequentially. Use activation bars (`+`/`-`) to show processing time.
-    - **MUST:** Overwrite `.mext/preview.md` with the full cumulative code.
+    - **MUST:** Overwrite `.mext/sequence-diagram/preview.md` with the full cumulative code.
     ```mermaid
     sequenceDiagram
         autonumber
@@ -83,6 +107,7 @@ Once participants are approved:
     ```
 3.  **Review:** "This is the happy path. Does the message sequence look correct? Should I add error handling or conditional branches next?"
 4.  **Iterate:** Wait for approval.
+5.  **Save Phase 2 Snapshot:** Create `.mext/sequence-diagram/phases/phase_2/SPEC.md` and `.mext/sequence-diagram/phases/phase_2/preview.md`.
 
 ---
 
@@ -96,7 +121,7 @@ Once the happy path is approved:
     -   Are there any timeout scenarios?"
 2.  **Implement:**
     - Output the FULL cumulative diagram (Phase 1 + Phase 2 + new conditional blocks). Use `alt`/`else`, `opt`, or `break` blocks.
-    - **MUST:** Overwrite `.mext/preview.md` with the full cumulative code.
+    - **MUST:** Overwrite `.mext/sequence-diagram/preview.md` with the full cumulative code.
     ```mermaid
     sequenceDiagram
         autonumber
@@ -124,6 +149,7 @@ Once the happy path is approved:
     ```
 3.  **Review:** "Here are the conditional branches. Do they cover all the edge cases you need?"
 4.  **Iterate:** Continue until all branches are covered.
+5.  **Save Phase 3 Snapshot:** Create `.mext/sequence-diagram/phases/phase_3/SPEC.md` and `.mext/sequence-diagram/phases/phase_3/preview.md`.
 
 ---
 
@@ -134,8 +160,9 @@ If applicable:
 1.  **Clarify:** "Are there any repeating actions (loops), parallel processes, or important notes we should add?"
 2.  **Implement:**
     - Output the FULL cumulative diagram with added `loop`, `par`, or `Note` blocks as needed.
-    - **MUST:** Overwrite `.mext/preview.md` with the full cumulative code.
+    - **MUST:** Overwrite `.mext/sequence-diagram/preview.md` with the full cumulative code.
 3.  **Review & Iterate.**
+4.  **Save Phase 4 Snapshot:** Create `.mext/sequence-diagram/phases/phase_4/SPEC.md` and `.mext/sequence-diagram/phases/phase_4/preview.md`.
 
 ---
 
@@ -148,11 +175,11 @@ Once the user approves the complete sequence:
     -   Activation bars (`+`/`-`) are properly paired.
     -   All `alt`/`loop`/`par` blocks are properly closed with `end`.
     -   Arrow types are consistent (`->>` for sync, `-->>` for responses).
-2.  **Present Final Diagram:** Update `.mext/preview.md` with the validated code. Show the FULL, COMPLETE, unified `sequenceDiagram` code block.
+2.  **Present Final Diagram:** Update `.mext/sequence-diagram/preview.md` with the validated code. Show the FULL, COMPLETE, unified `sequenceDiagram` code block.
 3.  **Offer to Save:**
     ```text
     The /sequence-diagram is complete.
-    The final preview is at `.mext/preview.md`.
+    The final preview is at `.mext/sequence-diagram/preview.md`.
     Would you like me to save a permanent copy to `.mext/diagrams/`?
     Suggested filename: sequence-diagram_{short-description}.md
     ```
